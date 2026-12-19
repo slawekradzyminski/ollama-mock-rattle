@@ -1,0 +1,10 @@
+"""ollama-mock-rattle: built with the Rattle toolchain, which lives outside this repository."""
+
+module(name = "ollama_mock_rattle", version = "1.0.0")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    # The toolchain image keeps Rattle's repository here (see toolchain/).
+    path = "/work/rattle/rattle",
+)

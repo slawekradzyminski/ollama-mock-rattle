@@ -1,0 +1,220 @@
+{
+  "scenarios": [
+    {
+      "name": "iphone-catalog",
+      "prompt": "What iphones do we have available? Tell me the details about them",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "electronics",
+              "inStockOnly": true,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "toolCall": {
+            "name": "get_product_snapshot",
+            "arguments": {
+              "productId": "{{firstListedProductId}}"
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "get_product_snapshot",
+          "grounded": {
+            "listIntro": "According to the catalog, these electronics are in stock:",
+            "emptyAnswer": "The catalog has no in-stock electronics right now, so there are no iPhones to describe."
+          }
+        }
+      ]
+    },
+    {
+      "name": "beauty-catalog",
+      "prompt": "What Beauty products do we have available?",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "beauty",
+              "inStockOnly": true,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "response": "The beauty shelf currently offers: Hydrating Face Serum and Velvet Matte Lipstick. Let me know if you want pricing for either product."
+        }
+      ]
+    },
+    {
+      "name": "smart-home",
+      "prompt": "Do we have any smart home devices in stock?",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "smart-home",
+              "inStockOnly": true,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "toolCall": {
+            "name": "get_product_snapshot",
+            "arguments": {
+              "productId": "{{firstListedProductId}}"
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "get_product_snapshot",
+          "grounded": {
+            "listIntro": "Smart home devices in stock:",
+            "emptyAnswer": "The catalog has no smart home devices in stock right now."
+          }
+        }
+      ]
+    },
+    {
+      "name": "laptops-budget",
+      "prompt": "List the laptops under $1500.",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "computers",
+              "maxPrice": 1500,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "grounded": {
+            "listIntro": "The catalog lists these laptops:",
+            "emptyAnswer": "The catalog has no laptops under $1500 right now.",
+            "maxPrice": 1500
+          }
+        }
+      ]
+    },
+    {
+      "name": "gaming-accessories",
+      "prompt": "What gaming accessories can you recommend?",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "gaming",
+              "inStockOnly": true,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "grounded": {
+            "listIntro": "From the gaming shelf I can recommend:",
+            "emptyAnswer": "The catalog has no gaming products in stock right now, so I have nothing to recommend."
+          }
+        }
+      ]
+    },
+    {
+      "name": "streaming-demo-tools",
+      "prompt": "Show me the streaming timeline when a tool call is involved",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "electronics",
+              "inStockOnly": true,
+              "limit": 25
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "toolCall": {
+            "name": "get_product_snapshot",
+            "arguments": {
+              "productId": "{{firstListedProductId}}"
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "get_product_snapshot",
+          "grounded": {
+            "listIntro": "Here is the narrated finale. Once the tool responses arrived, the catalog listed:",
+            "emptyAnswer": "Here is the narrated finale. Once the tool responses arrived, the catalog listed no in-stock electronics.",
+            "closing": "The qwen3.5:2b-backed mock streams this summary one token at a time, so observers can watch how the tool data and token delays interact."
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-step-with-explanations",
+      "prompt": "Walk me through a two-step catalog lookup where you narrate between tool calls",
+      "stages": [
+        {
+          "trigger": "user",
+          "toolCall": {
+            "name": "list_products",
+            "arguments": {
+              "category": "electronics",
+              "inStockOnly": true,
+              "limit": 5
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "list_products",
+          "response": "Got the catalog slice first. Before going deep on pricing I will fetch the detailed snapshot for the first device so the explanation stays grounded.",
+          "toolCall": {
+            "name": "get_product_snapshot",
+            "arguments": {
+              "productId": "{{firstListedProductId}}"
+            }
+          }
+        },
+        {
+          "trigger": "tool",
+          "toolName": "get_product_snapshot",
+          "grounded": {
+            "listIntro": "The catalog slice contained:",
+            "emptyAnswer": "The catalog slice was empty, so there is no product to look up.",
+            "closing": "With all tool data collected, the summary is complete."
+          }
+        }
+      ]
+    }
+  ]
+}
