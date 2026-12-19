@@ -104,7 +104,7 @@ pub fn generate(state: &AppState, request: &Request, responder: &mut Responder) 
             Piece::Response(text) => response_object(model, Some(text), None, false),
             Piece::Thinking(text) => response_object(model, None, Some(text), false),
         },
-        response_object(model, None, None, true),
+        || response_object(model, None, None, true),
     )
 }
 

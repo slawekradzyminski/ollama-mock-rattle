@@ -145,7 +145,7 @@ pub fn answer(state: &AppState, body: &ChatRequest, responder: &mut Responder) -
             };
             response_object(model, Some(message), false)
         },
-        response_object(model, None, true),
+        || response_object(model, None, true),
     )
 }
 

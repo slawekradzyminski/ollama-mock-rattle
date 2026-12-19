@@ -78,7 +78,7 @@ pub fn ndjson<I>(
     items: Vec<I>,
     delay: impl Fn(&I) -> Duration,
     line: impl Fn(&I) -> String,
-    done: String,
+    done: impl FnOnce() -> String,
 ) -> io::Result<()> {
     let mut chunks = responder.stream(NDJSON)?;
     for item in &items {
@@ -94,6 +94,8 @@ pub fn ndjson<I>(
         bytes.push(b'\n');
         chunks.send(&bytes)?;
     }
+    // Built only now, so its `created_at` is when the stream ends.
+    let done = done();
     if log::debug_enabled() {
         log::debug(&format!("[stream] {}", printable(&done)));
     }

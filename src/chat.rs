@@ -151,7 +151,7 @@ pub fn chat(state: &AppState, request: &Request, responder: &mut Responder) -> i
             };
             response_object(model, Some(message), false)
         },
-        response_object(model, None, true),
+        || response_object(model, None, true),
     )
 }
 

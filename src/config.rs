@@ -7,7 +7,7 @@ use std::time::Duration;
 use crate::duration::{ParseDurationError, parse_duration};
 use crate::models;
 
-pub const VERSION: &str = "1.0.0";
+pub const VERSION: &str = "1.0.1";
 pub const DEFAULT_PORT: u16 = 11434;
 pub const DEFAULT_MODEL: &str = "qwen3.5:2b";
 pub const DEFAULT_SCENARIOS_DIR: &str = "scenarios";

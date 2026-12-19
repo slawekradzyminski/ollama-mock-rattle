@@ -289,7 +289,40 @@ def protocol_checks(candidate):
     if not answer.startswith(b"HTTP/1.1 400"):
         print(f"FAIL malformed request line: {answer[:80]!r}")
         failures += 1
-    return 6, failures
+    failures += stream_time_checks(candidate)
+    return 6 + len(STREAMS), failures
+
+
+# One streamed answer per endpoint, each with several lines.
+STREAMS = [
+    ("/api/generate", {"model": "qwen3.5:2b", "prompt": "Summarize the release plan", "think": True}),
+    ("/api/chat", {"model": "qwen3.5:2b", "think": True,
+                   "messages": [{"role": "user", "content": "Give me a quick status update on the Ollama mock"}]}),
+    ("/api/chat/tools", {"model": "qwen3.5:2b", "messages": [
+        {"role": "user", "content": "What iphones do we have available? Tell me the details about them"}]}),
+]
+
+
+def stream_time_checks(base):
+    """Each line's created_at is when it was sent, so they never go back in time.
+
+    The other checks normalize times, so a done line stamped when the stream
+    began (before its tokens) would pass them.
+    """
+    failures = 0
+    parsed = urlparse(base)
+    for path, request in STREAMS:
+        connection = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=30)
+        connection.request("POST", path, json.dumps(request), {"Content-Type": "application/json"})
+        lines = [json.loads(line) for line in connection.getresponse().read().splitlines() if line.strip()]
+        connection.close()
+        times = [line["created_at"] for line in lines]
+        # RFC 3339 in UTC with up to 9 fraction digits: pad to compare as text.
+        padded = [re.sub(r"(\.\d+)?Z$", lambda m: (m.group(1) or ".").ljust(10, "0") + "Z", t) for t in times]
+        if len(lines) < 2 or not lines[-1].get("done") or padded != sorted(padded):
+            print(f"FAIL created_at order in {path}: {len(times)} lines, second to last {times[-2:-1]}, last {times[-1:]}")
+            failures += 1
+    return failures
 
 
 def main():
